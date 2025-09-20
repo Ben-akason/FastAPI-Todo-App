@@ -1,23 +1,64 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from datetime import date, datetime
+
+class Task(BaseModel):
+  id: int
+  title: str
+  due_date: date
+  priority: int | None = None
 
 app = FastAPI()
+
+# In memory storage
+todo = []
 
 @app.get("/")
 async def root():
   return {"message" : "Welcome to the Todo App!"}
 
-# # Get all todos
-# @app.get("/todos")
+# Get all todos
+@app.get("/todos")
+async def get_tasks():
+  return todo
 
-# # Create a new todo item
-# @app.post("/todos")
+# Create a new task
+@app.post("/todos")
+async def create_task(task: Task):
+  # ADD : Logic to confirm due date is in the future
+  if task.due_date < date.today():
+    raise HTTPException(status_code=400, detail="Due date must be today or in the future")
+  todo.append(task)
+  return task
 
-# # Get todo item by id
-# @app.get("/todos")
+# Get task by id
+@app.get("/todos/{id}")
+async def get_task_by_id(id: int):
+  for task in todo:
+    if task.id == id:
+      return task
+  raise HTTPException(status_code=404, detail="Item not found")
+  
 
-# @app.patch("/todos")
+# Partially replace task by id
+@app.patch("/todos/{id}")
+async def partial_update(id: int, title: str):
+  for task in todo:
+    if task.id == id:
+      task.title = title
+      return task
+  raise HTTPException(status_code=404, detail="Item not found")
+  
+# Completely replace task by id
+@app.put("/todos/{id}")
+async def replace_task(id: int, new_task: Task):
+  for i, task in enumerate(todo):
+    if task.id == id:
+      todo[i] = new_task
+      return task
+  raise HTTPException(status_code=404, detail="Item not found")
 
-# @app.put("/todos")
+# Delete a task by id
 
 # $fastapi dev main.py OR $uvicorn main:app --reload
 
