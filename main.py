@@ -38,7 +38,6 @@ async def get_task_by_id(id: int):
     if task.id == id:
       return task
   raise HTTPException(status_code=404, detail="Item not found")
-  
 
 # Partially replace task by id
 @app.patch("/todos/{id}")
@@ -59,6 +58,22 @@ async def replace_task(id: int, new_task: Task):
   raise HTTPException(status_code=404, detail="Item not found")
 
 # Delete a task by id
+@app.delete("/todos/{id}")
+async def delete_task(id: int):
+  for task in todo:
+    if task.id == id:
+      todo.remove(task)
+  raise HTTPException(status_code=404, detail="Item not found")
+
+# Add tasks in bulk
+@app.post("/todos/bulk_create")
+async def bulk_create_tasks(tasks: list):
+  if not tasks:
+    raise HTTPException(status_code=400, detail="Empty request body")
+  for task in tasks:
+    create_task(task)
+  
+  
 
 # $fastapi dev main.py OR $uvicorn main:app --reload
 
